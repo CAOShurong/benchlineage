@@ -14,7 +14,7 @@ from .workspace import Workspace, utc_now
 
 
 def _numeric_rows(path: Path) -> tuple[list[str], list[dict[str, float]]]:
-    with path.open("r", encoding="utf-8", newline="") as handle:
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         fields = list(reader.fieldnames or [])
         rows = []

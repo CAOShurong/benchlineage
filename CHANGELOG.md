@@ -2,6 +2,15 @@
 
 All notable changes to BenchLineage are documented here.
 
+## Unreleased
+
+### Fixed
+
+- Split milliohm (`mohm` / `mΩ`) from megaohm (`Mohm` / `MΩ`). The registry
+  stored megaohm under the lowercase key `mohm`, so `mohm` and `MOhm` both
+  converted as 1e6 ohms.
+- Read workspace JSON and analysis CSVs as UTF-8 with an optional BOM.
+
 ## 0.3.8 - 2026-08-26
 
 ### Fixed

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 
@@ -25,7 +26,8 @@ _UNITS = {
     "ua": Unit("uA", "current", 1e-6),
     "ohm": Unit("ohm", "resistance", 1.0),
     "kohm": Unit("kohm", "resistance", 1e3),
-    "mohm": Unit("Mohm", "resistance", 1e6),
+    "mohm": Unit("mohm", "resistance", 1e-3),
+    "Mohm": Unit("Mohm", "resistance", 1e6),
     "hz": Unit("Hz", "frequency", 1.0),
     "khz": Unit("kHz", "frequency", 1e3),
     "mhz": Unit("MHz", "frequency", 1e6),
@@ -58,6 +60,10 @@ _ALIASES = {
     "Ω": "ohm",
     "kω": "kohm",
     "kΩ": "kohm",
+    "mω": "mohm",
+    "mΩ": "mohm",
+    "Mω": "Mohm",
+    "MΩ": "Mohm",
     "µv": "uv",
     "μv": "uv",
     "µa": "ua",
@@ -73,9 +79,25 @@ _ALIASES = {
 }
 
 
+def _unit_key(symbol: str) -> str:
+    stripped = (
+        symbol.strip()
+        .replace("Ω", "ohm")
+        .replace("ω", "ohm")
+        .replace("μ", "u")
+        .replace("µ", "u")
+        .replace(" ", "")
+    )
+    # Mega vs milli ohm is the case of M/m. Folding first would make MOhm and
+    # mohm the same key and mis-scale a resistance by 1e9.
+    if re.fullmatch(r"M(?:ohm)s?", stripped, flags=re.IGNORECASE):
+        return "Mohm" if stripped[:1] == "M" else "mohm"
+    return stripped.lower()
+
+
 def normalize_unit(symbol: str) -> str:
     key = symbol.strip()
-    key = _ALIASES.get(key, _ALIASES.get(key.lower(), key.lower()))
+    key = _ALIASES.get(key, _ALIASES.get(key.lower(), _unit_key(key)))
     if key not in _UNITS:
         raise ValueError(f"unknown unit: {symbol}")
     return _UNITS[key].symbol

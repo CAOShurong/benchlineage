@@ -14,6 +14,16 @@ class UnitTests(unittest.TestCase):
     def test_unicode_ohm_alias(self):
         self.assertEqual(normalize_unit("kΩ"), "kohm")
 
+    def test_milli_and_mega_ohm_are_not_the_same_key(self):
+        self.assertEqual(normalize_unit("mohm"), "mohm")
+        self.assertEqual(normalize_unit("Mohm"), "Mohm")
+        self.assertEqual(normalize_unit("MOhm"), "Mohm")
+        self.assertEqual(normalize_unit("mΩ"), "mohm")
+        self.assertEqual(normalize_unit("MΩ"), "Mohm")
+        self.assertAlmostEqual(convert(1.0, "mohm", "ohm"), 1e-3)
+        self.assertAlmostEqual(convert(1.0, "Mohm", "ohm"), 1e6)
+        self.assertAlmostEqual(convert(1.0, "MOhm", "ohm"), 1e6)
+
     def test_micro_alias(self):
         self.assertEqual(normalize_unit("µF"), "uF")
 
